@@ -304,6 +304,7 @@ class CountController extends Controller implements HasMiddleware
 
 
         $employees = employees::get();
+        $sections = section::get();
 
         $disin = $cos->sum("dis");
         $disout = $cos->sum("disout");
@@ -361,6 +362,7 @@ class CountController extends Controller implements HasMiddleware
             "cos",
             "disemp",
             "employees",
+            "sections",
             "salfs",
             "disin",
             "disout",

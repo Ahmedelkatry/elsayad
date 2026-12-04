@@ -111,16 +111,33 @@
         
         <!-- Search Filter Card -->
         <div class="bg-white dark:bg-[#181818] border border-gray-100 dark:border-white/5 rounded-[2rem] p-6 shadow-sm">
+            @php
+                $selectedSectionId = request()->section_id ?? ($employees->firstWhere('id', request()->name)->section_id ?? '');
+            @endphp
             <form action="{{ route('counts.index') }}" method="GET" class="flex flex-col md:flex-row gap-4 items-end">
                 <div class="flex-1 w-full">
-                    <label class="block text-[11px] uppercase tracking-widest font-bold text-gray-500 mb-2">اسم الموظف</label>
-                    <select name="name" id="employee-select" class="form-control form-control-sm select2 w-full" required>
-                        <option value="" disabled selected>ابحث واختر الموظف </option>
-                        @foreach ($employees as $emp)
-                            <option value="{{ $emp->id }}" {{ request()->name == $emp->id ? 'selected' : '' }}>
-                                {{ $emp->num . ' - ' . $emp->name }}
+                    <label class="block text-[11px] uppercase tracking-widest font-bold text-gray-500 mb-2">القسم</label>
+                    <select name="section_id" id="section-select" class="form-control form-control-sm select2 w-full" required>
+                        <option value="" disabled {{ $selectedSectionId == '' ? 'selected' : '' }}>اختر القسم</option>
+                        @foreach ($sections as $sec)
+                            <option value="{{ $sec->id }}" {{ $selectedSectionId == $sec->id ? 'selected' : '' }}>
+                                {{ $sec->name }}
                             </option>
                         @endforeach
+                    </select>
+                </div>
+
+                <div class="flex-1 w-full">
+                    <label class="block text-[11px] uppercase tracking-widest font-bold text-gray-500 mb-2">اسم الموظف</label>
+                    <select name="name" id="employee-select" class="form-control form-control-sm select2 w-full" required {{ $selectedSectionId == '' ? 'disabled' : '' }}>
+                        <option value="" disabled {{ !request()->name ? 'selected' : '' }}>{{ $selectedSectionId == '' ? 'اختر القسم أولاً' : 'ابحث واختر الموظف' }}</option>
+                        @if ($selectedSectionId != '')
+                            @foreach ($employees->where('section_id', $selectedSectionId) as $emp)
+                                <option value="{{ $emp->id }}" {{ request()->name == $emp->id ? 'selected' : '' }}>
+                                    {{ $emp->num . ' - ' . $emp->name }}
+                                </option>
+                            @endforeach
+                        @endif
                     </select>
                 </div>
                 
@@ -740,13 +757,55 @@
             modal.querySelector('.modal-content').classList.add('scale-95');
         }
 
+        @php
+            $employeesData = $employees->map(function ($e) {
+                return [
+                    'id' => $e->id,
+                    'num' => $e->num,
+                    'name' => $e->name,
+                    'section_id' => $e->section_id,
+                ];
+            })->values();
+        @endphp
         $(document).ready(function() {
+            const allEmployees = @json($employeesData);
+
             // Initialize Select2
+            $('#section-select').select2({
+                placeholder: 'اختر القسم...',
+                allowClear: true,
+                dir: "rtl",
+                width: '100%'
+            });
+
             $('#employee-select').select2({
                 placeholder: 'ابحث بالكتابة عن اسم الموظف...',
                 allowClear: true,
                 dir: "rtl",
                 width: '100%'
+            });
+
+            // Filter employees when section changes
+            $('#section-select').on('change', function() {
+                const sectionId = $(this).val();
+                const $empSelect = $('#employee-select');
+
+                $empSelect.empty();
+
+                if (!sectionId) {
+                    $empSelect.append(new Option('اختر القسم أولاً', '', true, true));
+                    $empSelect.prop('disabled', true).trigger('change');
+                    return;
+                }
+
+                const filtered = allEmployees.filter(emp => String(emp.section_id) === String(sectionId));
+
+                $empSelect.append('<option value="" disabled selected>ابحث واختر الموظف</option>');
+                filtered.forEach(emp => {
+                    $empSelect.append(new Option(`${emp.num} - ${emp.name}`, emp.id, false, false));
+                });
+
+                $empSelect.prop('disabled', false).val(null).trigger('change');
             });
         });
     </script>
