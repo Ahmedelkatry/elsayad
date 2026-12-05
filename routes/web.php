@@ -209,6 +209,8 @@ Route::middleware([
         Route::post('/emp-import', [CountController::class, 'store'])->name('emp-import');
         Route::post('/salf_import', [SalfController::class, 'salf_import'])->name('salf_import');
         Route::resource('/counts', CountController::class);
+        Route::post('/counts/{id}/swap-in-out', [CountController::class, 'swapInOut'])->name('counts.swap_in_out');
+        Route::post('/counts/bulk-swap-in-out', [CountController::class, 'bulkSwapInOut'])->name('counts.bulk_swap_in_out');
         Route::get('/countr', [CountController::class, 'countr'])->name('countr');
         Route::post('/employee_bulk_delete', [CountController::class, 'bulk_delete'])->name('employee.bulk_delete');
 

@@ -8,6 +8,9 @@ use App\Models\hafz;
 use App\Models\loan;
 use App\Models\salf;
 use App\Models\count;
+use App\Models\eid;
+use App\Models\please;
+use App\Models\plzot;
 use App\Models\shift;
 use App\Models\disemp;
 use App\Models\hafzeid;
@@ -43,10 +46,10 @@ class CountController extends Controller implements HasMiddleware
             $workingDaysCount = 30;
 
             if ($emppps->choosesys == 1) {
-                // شهر ثابت 30 يوم
+                // ط´ظ‡ط± ط«ط§ط¨طھ 30 ظٹظˆظ…
                 $workingDaysCount = 30;
             } elseif ($emppps->choosesys == 2) {
-                // شهر متغير (أيام الشهر - الجمع)
+                // ط´ظ‡ط± ظ…طھط؛ظٹط± (ط£ظٹط§ظ… ط§ظ„ط´ظ‡ط± - ط§ظ„ط¬ظ…ط¹)
                 $holday = 0;
                 if ($emppps->check == 1) {
                     $holidayCount = 0;
@@ -62,11 +65,11 @@ class CountController extends Controller implements HasMiddleware
                 }
                 $workingDaysCount = Carbon::parse($request->searchs)->daysInMonth - $holday;
             } elseif ($emppps->choosesys == 3) {
-                // تحديد مدة معينة من إعدادات الموظف
+                // طھط­ط¯ظٹط¯ ظ…ط¯ط© ظ…ط¹ظٹظ†ط© ظ…ظ† ط¥ط¹ط¯ط§ط¯ط§طھ ط§ظ„ظ…ظˆط¸ظپ
                 $workingDaysCount = $emppps->sysemp > 0 ? $emppps->sysemp : 30;
             }
             
-            // نستخدم القيمة المحسوبة للعرض فقط في التقرير ولا نقوم بتحديث القاعدة هنا
+            // ظ†ط³طھط®ط¯ظ… ط§ظ„ظ‚ظٹظ…ط© ط§ظ„ظ…ط­ط³ظˆط¨ط© ظ„ظ„ط¹ط±ط¶ ظپظ‚ط· ظپظٹ ط§ظ„طھظ‚ط±ظٹط± ظˆظ„ط§ ظ†ظ‚ظˆظ… ط¨طھط­ط¯ظٹط« ط§ظ„ظ‚ط§ط¹ط¯ط© ظ‡ظ†ط§
             $sysemp = $workingDaysCount;
             $days_Month = $workingDaysCount;
         }
@@ -141,7 +144,7 @@ class CountController extends Controller implements HasMiddleware
             //  ( $early_c=Carbon::parse($early_count)->secondsSinceMidnight() );
             ($early_new = gmdate("H:i:s", $earlynew));
 
-            //بدل انتظام ميجا
+            //ط¨ط¯ظ„ ط§ظ†طھط¸ط§ظ… ظ…ظٹط¬ط§
 
             /*
             $early_count = count::where("employees_id", $request->name)
@@ -170,7 +173,7 @@ class CountController extends Controller implements HasMiddleware
             }
 */
 
-            //////////////عديه العيد
+            //////////////ط¹ط¯ظٹظ‡ ط§ظ„ط¹ظٹط¯
 
             $hafz_eid = 0;
 
@@ -237,7 +240,7 @@ class CountController extends Controller implements HasMiddleware
             $ree = carbon::parse($request->searche);
             ($bet = $res->diffInDays($ree) + 1);
 
-            // تأكيد التعديل: إذا كان نظام الموظف "شهري ثابت" (1)، الحد الأقصى هو 30 يوماً
+            // طھط£ظƒظٹط¯ ط§ظ„طھط¹ط¯ظٹظ„: ط¥ط°ط§ ظƒط§ظ† ظ†ط¸ط§ظ… ط§ظ„ظ…ظˆط¸ظپ "ط´ظ‡ط±ظٹ ط«ط§ط¨طھ" (1)طŒ ط§ظ„ط­ط¯ ط§ظ„ط£ظ‚طµظ‰ ظ‡ظˆ 30 ظٹظˆظ…ط§ظ‹
             $currentEmp = employees::where("id", $request->name)->first();
             if ($currentEmp && $currentEmp->choosesys == 1 && $bet > 30) {
                 $bet = 30;
@@ -350,7 +353,7 @@ class CountController extends Controller implements HasMiddleware
             +
             $overtime + $friday + $hafzs + $badel_sys + $hafz_eid;
 
-        // تأكيد نهائي قبل العرض: إذا كان نظام الموظف "شهري ثابت" (1)، الحد الأقصى للأيام هو 30
+        // طھط£ظƒظٹط¯ ظ†ظ‡ط§ط¦ظٹ ظ‚ط¨ظ„ ط§ظ„ط¹ط±ط¶: ط¥ط°ط§ ظƒط§ظ† ظ†ط¸ط§ظ… ط§ظ„ظ…ظˆط¸ظپ "ط´ظ‡ط±ظٹ ط«ط§ط¨طھ" (1)طŒ ط§ظ„ط­ط¯ ط§ظ„ط£ظ‚طµظ‰ ظ„ظ„ط£ظٹط§ظ… ظ‡ظˆ 30
         $finalEmpCheck = employees::find($request->name);
         if ($finalEmpCheck && (int)$finalEmpCheck->choosesys === 1 && $bet > 30) {
             $bet = 30;
@@ -531,7 +534,7 @@ class CountController extends Controller implements HasMiddleware
             }
         }
 
-        ///////////خصم الدخول
+        ///////////ط®طµظ… ط§ظ„ط¯ط®ظˆظ„
         $minuteValue = ($emp->counth ?? 0) / 60;
         $disinn = 0;
         $lateThreshold = $shiftFromDt ? $shiftFromDt->copy()->addMinutes($emp->shift->late) : null;
@@ -609,9 +612,9 @@ class CountController extends Controller implements HasMiddleware
         // } elseif (Carbon::parse($request->in)->lte($late)) {
         // $disinn =  0;
         // };
-        ///// خصم الخروج
+        ///// ط®طµظ… ط§ظ„ط®ط±ظˆط¬
 
-        ///// خصم الخروج
+        ///// ط®طµظ… ط§ظ„ط®ط±ظˆط¬
         $disoutt = 0;
         $othourss = 0;
 
@@ -626,20 +629,20 @@ class CountController extends Controller implements HasMiddleware
                 }
             }
 
-            // خروج مبكر
+            // ط®ط±ظˆط¬ ظ…ط¨ظƒط±
             $bdryDt = $shiftToDt->copy()->subMinutes($emp->shift->bdry ?? 0);
             if ($time_out_st->lt($bdryDt)) {
                 $earlyMinutes = $time_out_st->diffInMinutes($shiftToDt);
                 $disoutt = round(($emp->shift->disout ?? 0) * (($emp->counth ?? 0) / 60) * $earlyMinutes, 2);
             }
 
-            // أوفر تايم
+            // ط£ظˆظپط± طھط§ظٹظ…
             if ($time_out_st->gt($startOtDt)) {
                 $othourss = $startOtDt->diffInSeconds($time_out_st);
             }
         }
 
-        /////////////// عدد ساعات العمل
+        /////////////// ط¹ط¯ط¯ ط³ط§ط¹ط§طھ ط§ظ„ط¹ظ…ظ„
         $dayh = 0;
         if ($time_in_st && $time_out_st) {
             if ($time_out_st->lt($time_in_st)) {
@@ -672,6 +675,268 @@ class CountController extends Controller implements HasMiddleware
             "absent" => $request->absent,
         ]);
         return back();
+    }
+
+    public function swapInOut($id)
+    {
+        $this->performSwapInOut($id);
+
+        return back()->with('success', 'تم عكس توقيت الدخول والخروج وإعادة الحساب بنجاح');
+    }
+
+    public function bulkSwapInOut(Request $request)
+    {
+        $request->validate([
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'integer|exists:counts,id',
+        ]);
+
+        foreach ($request->ids as $id) {
+            $this->performSwapInOut($id);
+        }
+
+        return back()->with('success', 'تم عكس توقيت الدخول والخروج للصفوف المحددة وإعادة الحساب بنجاح');
+    }
+
+    private function performSwapInOut($id)
+    {
+        $countRec = count::findOrFail($id);
+        $emp = employees::findOrFail($countRec->employees_id);
+        $actualShift = $countRec->shift_id ? shift::find($countRec->shift_id) : $emp->shift;
+
+        // Swap in and out times
+        $newIn  = $countRec->out;
+        $newOut = $countRec->in;
+        $countRec->in  = $newIn;
+        $countRec->out = $newOut;
+
+        // Swap GPS coordinates if present
+        $newLatIn  = $countRec->latitude_out;
+        $newLonIn  = $countRec->longitude_out;
+        $newLatOut = $countRec->latitude_in;
+        $newLonOut = $countRec->longitude_in;
+        $countRec->latitude_in   = $newLatIn;
+        $countRec->longitude_in  = $newLonIn;
+        $countRec->latitude_out  = $newLatOut;
+        $countRec->longitude_out = $newLonOut;
+
+        if ($actualShift) {
+            $date = $countRec->date;
+
+            // Day and hour value calculation
+            $monthStart       = Carbon::parse($date)->startOfMonth();
+            $monthEnd         = Carbon::parse($date)->endOfMonth();
+            $workingDaysCount = 30;
+
+            if ($emp->choosesys == 1) {
+                $workingDaysCount = 30;
+            } elseif ($emp->choosesys == 2) {
+                $holidaysCount = 0;
+                if ($emp->check == 1 && is_array($emp->free_d)) {
+                    for ($d = clone $monthStart; $d <= $monthEnd; $d->addDay()) {
+                        if (in_array($d->locale('ar')->dayName, $emp->free_d)) {
+                            $holidaysCount++;
+                        }
+                    }
+                }
+                $workingDaysCount = $monthStart->daysInMonth - $holidaysCount;
+            } elseif ($emp->choosesys == 3) {
+                $workingDaysCount = $emp->sysemp > 0 ? $emp->sysemp : 30;
+            }
+
+            $dayValue  = $workingDaysCount > 0 ? ($emp->kabd / $workingDaysCount) : 0;
+            $hourValue = $actualShift->workh > 0 ? ($dayValue / $actualShift->workh) : 0;
+
+            // Reset calculated fields
+            $countRec->dis      = 0;
+            $countRec->disout   = 0;
+            $countRec->early    = null;
+            $countRec->ot       = null;
+            $countRec->othours  = 0;
+            $countRec->dayh     = 0;
+            $countRec->count_ot = 0;
+
+            $timeIn  = $newIn  ? Carbon::parse($date . ' ' . $newIn)  : null;
+            $timeOut = $newOut ? Carbon::parse($date . ' ' . $newOut) : null;
+
+            $isOvernightShift = false;
+            if ($actualShift->from && $actualShift->to) {
+                $isOvernightShift = Carbon::parse($actualShift->to)->lt(Carbon::parse($actualShift->from));
+            }
+
+            if ($isOvernightShift) {
+                $shiftFromTime = Carbon::parse($actualShift->from);
+                $logicalCutoff = $shiftFromTime->copy()->subHours(4)->format('H:i:s');
+
+                if ($timeIn && Carbon::parse($newIn)->format('H:i:s') < $logicalCutoff) {
+                    $timeIn->addDay();
+                }
+                if ($timeOut && Carbon::parse($newOut)->format('H:i:s') < $logicalCutoff) {
+                    $timeOut->addDay();
+                }
+            }
+
+            if ($timeIn && $timeOut) {
+                if ($timeOut->lt($timeIn)) {
+                    $timeOut->addDay();
+                }
+                $countRec->dayh = $timeIn->diffInSeconds($timeOut);
+            }
+
+            $actualLateMinutes  = 0;
+            $actualEarlyMinutes = 0;
+
+            if ($actualShift->shift_time === 0) {
+                // Hourly shift
+                $requiredMinutes = $actualShift->workh * 60;
+                $workedMinutes   = $countRec->dayh / 60;
+                $missingMinutes  = $requiredMinutes - $workedMinutes;
+
+                if ($missingMinutes > 0 && $timeIn && $timeOut) {
+                    $actualLateMinutes = $missingMinutes;
+                    $countRec->early   = Carbon::parse('00:00:00')->addMinutes($missingMinutes);
+
+                    if ($actualShift->late3 > 0 && $missingMinutes >= $actualShift->late3) {
+                        $countRec->dis = round($actualShift->dism3 * ($hourValue / 60), 2);
+                    } elseif ($actualShift->late2 > 0 && $missingMinutes >= $actualShift->late2) {
+                        $countRec->dis = round($actualShift->dism2 * ($hourValue / 60), 2);
+                    } elseif ($actualShift->late1 > 0 && $missingMinutes >= $actualShift->late1) {
+                        $countRec->dis = round($actualShift->dism1 * ($hourValue / 60), 2);
+                    } elseif ($actualShift->late > 0 && $missingMinutes >= $actualShift->late) {
+                        $countRec->dis = round($actualShift->dism * ($hourValue / 60), 2);
+                    } else {
+                        $countRec->dis = 0;
+                    }
+                }
+
+                if ($workedMinutes > $requiredMinutes) {
+                    $countRec->othours = ($workedMinutes - $requiredMinutes) * 60;
+                    $countRec->ot      = $timeOut?->format('H:i:s');
+                }
+            } else {
+                // Fixed shift
+                $shiftFrom = Carbon::parse($date . ' ' . $actualShift->from);
+                $shiftTo   = Carbon::parse($date . ' ' . $actualShift->to);
+                $startOt   = Carbon::parse($date . ' ' . $actualShift->start_ot);
+
+                if ($shiftTo->lt($shiftFrom)) $shiftTo->addDay();
+                if ($startOt->lt($shiftFrom)) $startOt->addDay();
+
+                // Late check-in
+                if ($timeIn && $timeIn->gt($shiftFrom->copy()->addMinutes($actualShift->late))) {
+                    $lateMinutes       = $shiftFrom->diffInMinutes($timeIn);
+                    $actualLateMinutes = $lateMinutes;
+                    $countRec->early   = Carbon::parse('00:00:00')->addMinutes($lateMinutes);
+
+                    if ($actualShift->late3 > 0 && $lateMinutes >= $actualShift->late3) {
+                        $countRec->dis = round($actualShift->dism3 * ($hourValue / 60), 2);
+                    } elseif ($actualShift->late2 > 0 && $lateMinutes >= $actualShift->late2) {
+                        $countRec->dis = round($actualShift->dism2 * ($hourValue / 60), 2);
+                    } elseif ($actualShift->late1 > 0 && $lateMinutes >= $actualShift->late1) {
+                        $countRec->dis = round($actualShift->dism1 * ($hourValue / 60), 2);
+                    } else {
+                        $countRec->dis = round($actualShift->dism * ($hourValue / 60), 2);
+                    }
+                }
+
+                // Early check-out
+                if ($timeOut && $timeOut->lt($shiftTo->copy()->subMinutes($actualShift->bdry))) {
+                    $earlyMinutes       = $timeOut->diffInMinutes($shiftTo);
+                    $actualEarlyMinutes = $earlyMinutes;
+                    $countRec->disout   = round($actualShift->disout * ($hourValue / 60) * $earlyMinutes, 2);
+                }
+
+                // Overtime
+                if ($timeOut && $timeOut->gt($startOt)) {
+                    $countRec->othours = $startOt->diffInSeconds($timeOut);
+                    $countRec->ot      = $timeOut->format('H:i:s');
+                }
+            }
+
+            // Overtime approval & plzot sync
+            $pin = $countRec->numid ?? $emp->num;
+            if ($countRec->othours > 0 && $pin) {
+                $plzotRec = plzot::firstOrCreate(
+                    ['numid' => $pin, 'date' => $date],
+                    [
+                        'name'     => $emp->name,
+                        'in_duty'  => $actualShift->from,
+                        'out_duty' => $actualShift->to,
+                        'in'       => $newIn,
+                        'out'      => $newOut,
+                        'othours'  => $countRec->othours,
+                        'count_ot' => round((($actualShift->ot * $countRec->othours) / 3600) * $hourValue, 2),
+                        'status'   => 0,
+                    ]
+                );
+
+                if ($plzotRec->status == 1) {
+                    $countRec->count_ot = round((($actualShift->ot * $countRec->othours) / 3600) * $hourValue, 2);
+                } else {
+                    $plzotRec->update([
+                        'in'       => $newIn,
+                        'out'      => $newOut,
+                        'othours'  => $countRec->othours,
+                        'count_ot' => round((($actualShift->ot * $countRec->othours) / 3600) * $hourValue, 2),
+                    ]);
+                }
+            }
+
+            // Vacations & absence
+            $vac = vacation::where('employees_id', $emp->id)->where('date', $date)->first();
+            if ($vac) {
+                $countRec->absent     = $vac->disvac > 0 ? 1 : 2;
+                $countRec->absent_dis = round($dayValue * $vac->disvac, 2);
+                $countRec->dis        = 0;
+                $countRec->disout     = 0;
+            } elseif (!$newIn && !$newOut) {
+                $countRec->absent     = 1;
+                $countRec->absent_dis = round($dayValue * $actualShift->absent, 2);
+            } else {
+                $countRec->absent     = 2;
+                $countRec->absent_dis = 0;
+            }
+
+            // Permissions
+            $plz = please::where('employees_id', $emp->id)->where('date', $date)->first();
+            if ($plz) {
+                if ($plz->in_out == 0) {
+                    if ($actualLateMinutes > $plz->minutes) {
+                        if ($plz->dis_value > 0) $countRec->dis = $plz->dis_value;
+                        if ($plz->dis > 0)       $countRec->dis = $plz->dis * ($actualLateMinutes * ($hourValue / 60));
+                    } else {
+                        $countRec->dis = 0;
+                    }
+                } else {
+                    if ($actualEarlyMinutes > $plz->minutes) {
+                        if ($plz->dis_value > 0) $countRec->disout = $plz->dis_value;
+                        if ($plz->dis > 0)       $countRec->disout = $plz->dis * ($actualEarlyMinutes * ($hourValue / 60));
+                    } else {
+                        $countRec->disout = 0;
+                    }
+                }
+            }
+
+            // No delay deduction if either punch is missing
+            if (!$timeIn || !$timeOut) {
+                $countRec->dis   = 0;
+                $countRec->early = null;
+            }
+
+            // Holidays & weekends
+            $isHoliday = eid::where('date', $date)->exists();
+            $dayName   = Carbon::parse($date)->locale('ar')->dayName;
+            $isWeekend = is_array($emp->free_d) && in_array($dayName, $emp->free_d);
+
+            if ($isHoliday || $isWeekend) {
+                $countRec->absent     = 0;
+                $countRec->absent_dis = 0;
+                if ($isHoliday) $countRec->eid = 1;
+                $countRec->friday = $timeIn ? 1 : null;
+            }
+        }
+
+        $countRec->save();
     }
 
     public function countr(Request $request)
@@ -835,7 +1100,7 @@ class CountController extends Controller implements HasMiddleware
             $nums = $emps->pluck('num')->toArray();
             $stringNums = array_map('strval', $nums);
 
-            // تنظيف أي أوامر حذف سابقة لنفس أرقام الموظفين
+            // طھظ†ط¸ظٹظپ ط£ظٹ ط£ظˆط§ظ…ط± ط­ط°ظپ ط³ط§ط¨ظ‚ط© ظ„ظ†ظپط³ ط£ط±ظ‚ط§ظ… ط§ظ„ظ…ظˆط¸ظپظٹظ†
             \App\Models\ZktDeletedUser::whereIn('num', $stringNums)->delete();
 
             $admsDevices = \App\Models\ipzkt::whereNotNull('sn')->where('sn', '!=', '')->get();
@@ -852,7 +1117,7 @@ class CountController extends Controller implements HasMiddleware
 
                 $allAssignedKeys = array_unique(array_filter(array_merge($empIps, $syncedDeviceKeys)));
                 if (empty($allAssignedKeys)) {
-                    continue; // الموظف لم يكن مضافاً في أي جهاز بصمة
+                    continue; // ط§ظ„ظ…ظˆط¸ظپ ظ„ظ… ظٹظƒظ† ظ…ط¶ط§ظپط§ظ‹ ظپظٹ ط£ظٹ ط¬ظ‡ط§ط² ط¨طµظ…ط©
                 }
 
                 $targetDeviceKeys = [];
@@ -867,17 +1132,17 @@ class CountController extends Controller implements HasMiddleware
                 }
                 $targetDeviceKeys = array_unique(array_filter($targetDeviceKeys));
 
-                // أ) تسجيل أمر الحذف لوسيط الفروع (zk_mediator) لأجهزة هذا الموظف فقط
+                // ط£) طھط³ط¬ظٹظ„ ط£ظ…ط± ط§ظ„ط­ط°ظپ ظ„ظˆط³ظٹط· ط§ظ„ظپط±ظˆط¹ (zk_mediator) ظ„ط£ط¬ظ‡ط²ط© ظ‡ط°ط§ ط§ظ„ظ…ظˆط¸ظپ ظپظ‚ط·
                 foreach ($targetDeviceKeys as $dKey) {
                     \App\Models\ZktDeletedUser::create([
                         'num'        => $pin,
                         'name'       => $emp->name,
-                        'device_key' => $dKey, // محدد للجهاز المضاف فيه فقط
+                        'device_key' => $dKey, // ظ…ط­ط¯ط¯ ظ„ظ„ط¬ظ‡ط§ط² ط§ظ„ظ…ط¶ط§ظپ ظپظٹظ‡ ظپظ‚ط·
                         'executed'   => 0,
                     ]);
                 }
 
-                // ب) إرسال أمر الحذف لأجهزة ADMS المضاف فيها الموظف فقط
+                // ط¨) ط¥ط±ط³ط§ظ„ ط£ظ…ط± ط§ظ„ط­ط°ظپ ظ„ط£ط¬ظ‡ط²ط© ADMS ط§ظ„ظ…ط¶ط§ظپ ظپظٹظ‡ط§ ط§ظ„ظ…ظˆط¸ظپ ظپظ‚ط·
                 foreach ($admsDevices as $device) {
                     if (in_array($device->sn, $targetDeviceKeys) || in_array($device->ip, $targetDeviceKeys) || in_array($device->name, $targetDeviceKeys)) {
                         \App\Models\ZktCommand::create([
@@ -887,7 +1152,7 @@ class CountController extends Controller implements HasMiddleware
                     }
                 }
 
-                // ج) حذف مباشر بالسوكت للأجهزة المحلية المخصصة لهذا الموظف فقط
+                // ط¬) ط­ط°ظپ ظ…ط¨ط§ط´ط± ط¨ط§ظ„ط³ظˆظƒطھ ظ„ظ„ط£ط¬ظ‡ط²ط© ط§ظ„ظ…ط­ظ„ظٹط© ط§ظ„ظ…ط®طµطµط© ظ„ظ‡ط°ط§ ط§ظ„ظ…ظˆط¸ظپ ظپظ‚ط·
                 foreach ($targetDeviceKeys as $ipCandidate) {
                     if (filter_var($ipCandidate, FILTER_VALIDATE_IP)) {
                         $sock = @fsockopen($ipCandidate, 4370, $errno, $errstr, 0.5);
@@ -909,23 +1174,23 @@ class CountController extends Controller implements HasMiddleware
                 }
             }
 
-            // تنظيف جداول المزامنة للموظفين المحذوفين
+            // طھظ†ط¸ظٹظپ ط¬ط¯ط§ظˆظ„ ط§ظ„ظ…ط²ط§ظ…ظ†ط© ظ„ظ„ظ…ظˆط¸ظپظٹظ† ط§ظ„ظ…ط­ط°ظˆظپظٹظ†
             \Illuminate\Support\Facades\DB::table('zkt_device_sync')->whereIn('emp_num', $stringNums)->delete();
             \Illuminate\Support\Facades\DB::table('zkt_device_deletions')->whereIn('emp_num', $stringNums)->delete();
 
-            // حذف سجلات البصمة
+            // ط­ط°ظپ ط³ط¬ظ„ط§طھ ط§ظ„ط¨طµظ…ط©
             zkt::whereIn('numid', $nums)->delete();
             nozkt::whereIn('numid', $nums)->delete();
 
-            // حذف حسابات المستخدمين المرتبطة
+            // ط­ط°ظپ ط­ط³ط§ط¨ط§طھ ط§ظ„ظ…ط³طھط®ط¯ظ…ظٹظ† ط§ظ„ظ…ط±طھط¨ط·ط©
             $emails = $emps->whereNotNull('email')->pluck('email')->toArray();
             if (!empty($emails)) {
                 User::whereIn('email', $emails)->delete();
             }
 
             employees::whereIn('id', $request->ids)->delete();
-            return back()->with('delete', 'تم حذف الموظفين المختارين بنجاح وجاري مزامنة حذفهم من أجهزة البصمة.');
+            return back()->with('delete', 'طھظ… ط­ط°ظپ ط§ظ„ظ…ظˆط¸ظپظٹظ† ط§ظ„ظ…ط®طھط§ط±ظٹظ† ط¨ظ†ط¬ط§ط­ ظˆط¬ط§ط±ظٹ ظ…ط²ط§ظ…ظ†ط© ط­ط°ظپظ‡ظ… ظ…ظ† ط£ط¬ظ‡ط²ط© ط§ظ„ط¨طµظ…ط©.');
         }
-        return back()->with('error', 'يرجى اختيار موظفين للحذف');
+        return back()->with('error', 'ظٹط±ط¬ظ‰ ط§ط®طھظٹط§ط± ظ…ظˆط¸ظپظٹظ† ظ„ظ„ط­ط°ظپ');
     }
 }

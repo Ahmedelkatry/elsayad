@@ -176,6 +176,7 @@
                         ['model' => 'shift', 'label' => 'الشيفت'],
                         ['model' => 'checkin', 'label' => 'دخول'],
                         ['model' => 'checkout', 'label' => 'خروج'],
+                        ['model' => 'swapinout', 'label' => 'عكس الدخول والخروج'],
                         ['model' => 'breakout', 'label' => 'خروج استراحه'],
                         ['model' => 'breakin', 'label' => 'دخول استراحه'],
                         ['model' => 'disin', 'label' => 'خصم دخول'],
@@ -223,23 +224,37 @@
             <!-- Tab 1: Daily Report -->
             <div id="tab1" class="block">
                 <div id="printt">
-                    <div class="flex justify-between items-center mb-6 no-print">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-6 no-print">
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">تفاصيل البصمة</h3>
-                        <button onclick="printDiv('printt')" class="px-5 py-2.5 bg-gray-100 dark:bg-white/5 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-white/10 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
-                            <i data-lucide="printer" class="w-4 h-4"></i> طباعة التقرير
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <form action="{{ route('counts.bulk_swap_in_out') }}" method="POST" id="bulk-swap-form" onsubmit="return confirm('هل أنت متأكد من عكس توقيت الدخول والخروج للصفوف المحددة؟')">
+                                @csrf
+                                <div id="bulk-swap-ids"></div>
+                                <button type="submit" id="bulk-swap-btn" class="hidden px-4 py-2.5 bg-amber-500 text-white hover:bg-amber-400 rounded-xl text-xs font-bold shadow-lg shadow-amber-500/20 transition-all active:scale-95 items-center gap-2">
+                                    <i class="fa fa-exchange-alt"></i>
+                                    عكس المحدد (<span id="bulk-swap-count">0</span>)
+                                </button>
+                            </form>
+                            <button onclick="printDiv('printt')" class="px-5 py-2.5 bg-gray-100 dark:bg-white/5 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-white/10 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                                <i data-lucide="printer" class="w-4 h-4"></i> طباعة التقرير
+                            </button>
+                        </div>
                     </div>
 
                     <div class="overflow-x-auto print:overflow-visible">
                         <table class="w-full text-center border-collapse text-sm whitespace-nowrap" id='mytable'>
                             <thead>
                                 <tr class="bg-gray-50 dark:bg-[#111] border-b border-gray-200 dark:border-white/10">
+                                    <th class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400 no-print">
+                                        <input type="checkbox" id="select-all-counts" title="تحديد الكل" class="rounded border-gray-300 text-amber-500 focus:ring-amber-500">
+                                    </th>
                                     <th v-show="date" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">التاريخ</th>
                                     <th v-show="checkinD" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">الدخول الملزم</th>
                                     <th v-show="checkoutD" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">الخروج الملزم</th>
                                     <th v-show="shift" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">الشيفت</th>
                                     <th v-show="checkin" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">دخول</th>
                                     <th v-show="checkout" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">خروج</th>
+                                    <th v-show="swapinout" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400 no-print">عكس الدخول والخروج</th>
                                     <th v-show="breakout" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">خروج استراحه</th>
                                     <th v-show="breakin" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">دخول استراحه</th>
                                     <th v-show="disin" class="py-3 px-2 font-bold text-gray-500 dark:text-gray-400">خصم دخول</th>
@@ -262,7 +277,11 @@
                                 @endphp
                                 @foreach ($sort as $count)
                                     <tr class="border-b border-gray-50 dark:border-white/5 hover:bg-gray-50 dark:hover:bg-white/5 {{ $count->check_loction == 1 ? 'bg-sky-50/50 dark:bg-sky-900/20' : '' }}">
-                                        
+                                        <td class="py-3 px-2 text-xs no-print">
+                                            @if ($count->in || $count->out)
+                                                <input type="checkbox" value="{{ $count->id }}" class="count-row-checkbox rounded border-gray-300 text-amber-500 focus:ring-amber-500">
+                                            @endif
+                                        </td>
                                         <td v-show="date" class="py-3 px-2 text-xs font-bold {{ $count->check_loction == 1 ? 'text-sky-600' : 'text-gray-900 dark:text-white' }}">
                                             {{ $count->date }} <br>
                                             <span class="text-[10px] text-gray-500">{{ Carbon\Carbon::parse($count->date)->locale('ar')->dayName }}</span>
@@ -287,6 +306,17 @@
                                                 <button type="button" onclick="showOnMap({{ $count->latitude_out }}, {{ $count->longitude_out }}, 'خروج - {{ $count->out }}')" class="mt-1 px-2 py-1 bg-red-100 dark:bg-red-500/10 text-red-600 rounded text-[10px] hover:bg-red-200 transition-colors no-print">
                                                     <i class="fa fa-map-marker-alt"></i> الخريطة
                                                 </button>
+                                            @endif
+                                        </td>
+
+                                        <td v-show="swapinout" class="py-3 px-2 text-xs no-print">
+                                            @if ($count->in || $count->out)
+                                                <form action="{{ route('counts.swap_in_out', $count->id) }}" method="POST" class="inline">
+                                                    @csrf
+                                                    <button type="submit" title="عكس توقيت الدخول والخروج" class="px-2.5 py-1.5 bg-amber-100 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-500/20 rounded-lg text-[11px] font-bold transition-all active:scale-95 inline-flex items-center gap-1">
+                                                        <i class="fa fa-exchange-alt"></i> عكس
+                                                    </button>
+                                                </form>
                                             @endif
                                         </td>
 
@@ -671,6 +701,7 @@
                     shift: true,
                     checkin: true,
                     checkout: true,
+                    swapinout: true,
                     breakout: true,
                     breakin: true,
                     disin: true,
@@ -806,6 +837,40 @@
                 });
 
                 $empSelect.prop('disabled', false).val(null).trigger('change');
+            });
+
+            // Bulk swap row selection
+            const $selectAllCounts = $('#select-all-counts');
+            const $bulkSwapBtn = $('#bulk-swap-btn');
+            const $bulkSwapCount = $('#bulk-swap-count');
+            const $bulkSwapIds = $('#bulk-swap-ids');
+
+            function updateBulkSwapState() {
+                const $checked = $('.count-row-checkbox:checked');
+                $bulkSwapIds.empty();
+
+                if ($checked.length > 0) {
+                    $checked.each(function() {
+                        $bulkSwapIds.append(`<input type="hidden" name="ids[]" value="${$(this).val()}">`);
+                    });
+                    $bulkSwapCount.text($checked.length);
+                    $bulkSwapBtn.removeClass('hidden').addClass('flex');
+                } else {
+                    $bulkSwapCount.text('0');
+                    $bulkSwapBtn.addClass('hidden').removeClass('flex');
+                }
+
+                const total = $('.count-row-checkbox').length;
+                $selectAllCounts.prop('checked', total > 0 && $checked.length === total);
+            }
+
+            $selectAllCounts.on('change', function() {
+                $('.count-row-checkbox').prop('checked', $(this).is(':checked'));
+                updateBulkSwapState();
+            });
+
+            $(document).on('change', '.count-row-checkbox', function() {
+                updateBulkSwapState();
             });
         });
     </script>

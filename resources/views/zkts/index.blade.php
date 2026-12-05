@@ -135,12 +135,24 @@
 
     {{-- ===== فلتر البحث ===== --}}
     <div class="bg-white dark:bg-[#181818] border border-gray-100 dark:border-white/5 rounded-[2rem] p-6 shadow-sm no-print">
-        <form action="{{ route('zkts.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+        <form action="{{ route('zkts.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+            <div>
+                <label class="block text-[11px] uppercase tracking-widest font-bold text-gray-500 mb-2">القسم</label>
+                <select name="section_id" id="section-select" class="form-control form-control-sm select2 w-full">
+                    <option value="all" {{ request('section_id', 'all') == 'all' ? 'selected' : '' }}>الكل</option>
+                    @foreach($sections as $sec)
+                        <option value="{{ $sec->id }}" {{ request('section_id') == $sec->id ? 'selected' : '' }}>
+                            {{ $sec->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
             <div>
                 <label class="block text-[11px] uppercase tracking-widest font-bold text-gray-500 mb-2">الموظف</label>
-                <select name="employee_id" class="form-control form-control-sm select2 w-full">
-                    <option value="">-- الكل --</option>
-                    @foreach($employees as $emp)
+                <select name="employee_id" id="employee-select" class="form-control form-control-sm select2 w-full">
+                    <option value="all" {{ request('employee_id', 'all') == 'all' ? 'selected' : '' }}>الكل</option>
+                    @foreach($employees->when(request('section_id') && request('section_id') !== 'all', fn($c) => $c->where('section_id', request('section_id'))) as $emp)
                         <option value="{{ $emp->id }}" {{ request('employee_id') == $emp->id ? 'selected' : '' }}>
                             {{ $emp->num }} - {{ $emp->name }}
                         </option>
@@ -343,9 +355,40 @@
 
 @section('js')
     <script src="{{ URL::asset('assets/plugins/select2/js/select2.min.js') }}"></script>
+    @php
+        $employeesData = $employees->map(function ($e) {
+            return [
+                'id' => $e->id,
+                'num' => $e->num,
+                'name' => $e->name,
+                'section_id' => $e->section_id,
+            ];
+        })->values();
+    @endphp
     <script>
         $(document).ready(function () {
-            $('.select2').select2({ placeholder: 'اختر...', allowClear: true, width: '100%' });
+            const allEmployees = @json($employeesData);
+
+            $('.select2').select2({ dir: 'rtl', width: '100%' });
+
+            // تصفية الموظفين حسب القسم المختار مع إتاحة خيار الكل
+            $('#section-select').on('change', function () {
+                const sectionId = $(this).val();
+                const $empSelect = $('#employee-select');
+
+                $empSelect.empty();
+                $empSelect.append(new Option('الكل', 'all', true, true));
+
+                const filtered = (sectionId && sectionId !== 'all')
+                    ? allEmployees.filter(emp => String(emp.section_id) === String(sectionId))
+                    : allEmployees;
+
+                filtered.forEach(emp => {
+                    $empSelect.append(new Option(`${emp.num} - ${emp.name}`, emp.id, false, false));
+                });
+
+                $empSelect.val('all').trigger('change');
+            });
 
             // تحديد الكل
             document.getElementById('select-all')?.addEventListener('change', function () {

@@ -18,14 +18,17 @@ class ZktsController extends Controller
                      $request->filled('date_from') || 
                      $request->filled('date_to') || 
                      $request->filled('absent') || 
+                     $request->filled('section_id') ||
                      $request->filled('employee_id');
+
+        $sections = section::orderBy('name')->get();
 
         if (!$hasFilter) {
             $zkts = zkt::whereRaw('1 = 0')->paginate(50);
             $employees = employees::orderBy('name')->get();
             $presentCount = 0;
             $absentCount = 0;
-            return view('zkts.index', compact('zkts', 'employees', 'presentCount', 'absentCount'));
+            return view('zkts.index', compact('zkts', 'employees', 'sections', 'presentCount', 'absentCount'));
         }
 
         $query = zkt::query()
@@ -67,8 +70,13 @@ class ZktsController extends Controller
             }
         }
 
+        // فلترة بالقسم
+        if ($request->filled('section_id') && $request->section_id !== 'all') {
+            $query->where('employees.section_id', $request->section_id);
+        }
+
         // فلترة بالموظف
-        if ($request->filled('employee_id')) {
+        if ($request->filled('employee_id') && $request->employee_id !== 'all') {
             $emp = employees::find($request->employee_id);
             if ($emp) {
                 $query->where('zkts.numid', $emp->num);
@@ -103,7 +111,7 @@ class ZktsController extends Controller
         $zkts = $query->orderBy('zkts.date', 'desc')->orderBy('zkts.numid')->paginate(50)->withQueryString();
         $employees = employees::orderBy('name')->get();
 
-        return view('zkts.index', compact('zkts', 'employees', 'presentCount', 'absentCount'));
+        return view('zkts.index', compact('zkts', 'employees', 'sections', 'presentCount', 'absentCount'));
     }
 
     /**
